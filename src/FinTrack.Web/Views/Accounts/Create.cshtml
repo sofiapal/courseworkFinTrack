@@ -1,0 +1,51 @@
+@model FinTrack.Web.Models.Account
+@{
+    ViewData["Title"] = "Новий рахунок";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="ft-card p-4">
+            <h1 class="h4 fw-bold mb-3" data-testid="account-form-title">Створення нового рахунку</h1>
+
+            <form asp-action="Create" method="post" novalidate data-testid="account-form">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">Назва рахунку</label>
+                    <input asp-for="Name" class="form-control" placeholder="Наприклад: Основна картка" data-testid="account-name-input" />
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Type" class="form-label fw-semibold">Тип рахунку</label>
+                        <select asp-for="Type" class="form-select" data-testid="account-type-select">
+                            <option value="Card">Банківська картка</option>
+                            <option value="Cash">Готівка</option>
+                            <option value="Savings">Заощадження</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Currency" class="form-label fw-semibold">Валюта</label>
+                        <select asp-for="Currency" class="form-select" data-testid="account-currency-select">
+                            <option value="UAH">UAH (Гривня ₴)</option>
+                            <option value="USD">USD (Долар $)</option>
+                            <option value="EUR">EUR (Євро €)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Balance" class="form-label fw-semibold">Початковий баланс</label>
+                    <input asp-for="Balance" type="number" step="0.01" class="form-control" data-testid="account-balance-input" />
+                    <div class="form-text">Початковий баланс не може бути від'ємним (&ge; 0).</div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary" data-testid="account-cancel-btn">Скасувати</a>
+                    <button type="submit" class="btn btn-primary fw-semibold" data-testid="account-submit-btn">Зберегти рахунок</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

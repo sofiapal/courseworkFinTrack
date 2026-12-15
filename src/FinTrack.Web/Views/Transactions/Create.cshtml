@@ -1,0 +1,68 @@
+@model FinTrack.Web.Models.Transaction
+@{
+    ViewData["Title"] = "Нова транзакція";
+    var accounts = ViewBag.Accounts as List<FinTrack.Web.Models.Account> ?? new List<FinTrack.Web.Models.Account>();
+    var categories = ViewBag.Categories as List<FinTrack.Web.Models.Category> ?? new List<FinTrack.Web.Models.Category>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="ft-card p-4">
+            <h1 class="h4 fw-bold mb-3" data-testid="transaction-form-title">Додавання транзакції</h1>
+
+            <form asp-action="Create" method="post" novalidate data-testid="transaction-form">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Type" class="form-label fw-semibold">Тип операції</label>
+                        <select asp-for="Type" class="form-select" data-testid="transaction-type-select">
+                            <option value="Expense">Витрата</option>
+                            <option value="Income">Дохід</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Date" class="form-label fw-semibold">Дата</label>
+                        <input asp-for="Date" type="date" class="form-control" data-testid="transaction-date-input" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AccountId" class="form-label fw-semibold">Рахунок</label>
+                    <select asp-for="AccountId" class="form-select" data-testid="transaction-account-select">
+                        @foreach (var acc in accounts)
+                        {
+                            <option value="@acc.Id">@acc.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CategoryId" class="form-label fw-semibold">Категорія</label>
+                    <select asp-for="CategoryId" class="form-select" data-testid="transaction-category-select">
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.Id" data-category-type="@cat.Type">@cat.Name</option>
+                        }
+                    </select>
+                    <div class="form-text">Тип категорії повинен відповідати обраному типу операції (Дохід або Витрата).</div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Amount" class="form-label fw-semibold">Сума</label>
+                    <input asp-for="Amount" type="number" step="0.01" class="form-control" data-testid="transaction-amount-input" />
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label fw-semibold">Опис (необов'язково)</label>
+                    <input asp-for="Description" class="form-control" placeholder="Короткий коментар до операції" data-testid="transaction-description-input" />
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary" data-testid="transaction-cancel-btn">Скасувати</a>
+                    <button type="submit" class="btn btn-primary fw-semibold" data-testid="transaction-submit-btn">Зберегти транзакцію</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

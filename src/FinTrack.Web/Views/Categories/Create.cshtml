@@ -1,0 +1,46 @@
+@model FinTrack.Web.Models.Category
+@{
+    ViewData["Title"] = "Нова категорія";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="ft-card p-4">
+            <h1 class="h4 fw-bold mb-3" data-testid="category-form-title">Створення нової категорії</h1>
+
+            <form asp-action="Create" method="post" novalidate data-testid="category-form">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">Назва категорії</label>
+                    <input asp-for="Name" class="form-control" placeholder="Наприклад: Медицина" data-testid="category-name-input" />
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-7">
+                        <label asp-for="Type" class="form-label fw-semibold">Тип категорії</label>
+                        <select asp-for="Type" class="form-select" data-testid="category-type-select">
+                            <option value="Expense">Витрата</option>
+                            <option value="Income">Дохід</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-5">
+                        <label asp-for="ColorHex" class="form-label fw-semibold">Колір мітки</label>
+                        <input asp-for="ColorHex" type="color" class="form-control form-control-color w-100" data-testid="category-color-input" />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="MonthlyLimit" class="form-label fw-semibold">Місячний бюджетний ліміт (₴, необов'язково)</label>
+                    <input asp-for="MonthlyLimit" type="number" step="0.01" class="form-control" placeholder="Залиште порожнім, якщо без ліміту" data-testid="category-limit-input" />
+                    <div class="form-text">Для категорій витрат при перевищенні ліміту система покаже попередження.</div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary" data-testid="category-cancel-btn">Скасувати</a>
+                    <button type="submit" class="btn btn-primary fw-semibold" data-testid="category-submit-btn">Зберегти категорію</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

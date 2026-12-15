@@ -1,0 +1,83 @@
+@model IEnumerable<FinTrack.Web.Models.Account>
+@{
+    ViewData["Title"] = "Рахунки";
+    var totalBalance = (decimal)(ViewBag.TotalBalance ?? 0m);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1" data-testid="accounts-title">Рахунки</h1>
+        <p class="text-muted mb-0">
+            Сумарний баланс:
+            <strong class="text-primary" data-testid="accounts-total-balance">@totalBalance.ToString("N2") ₴</strong>
+        </p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary fw-semibold" data-testid="account-create-btn">
+        + Додати рахунок
+    </a>
+</div>
+
+<div class="ft-card p-4">
+    <div class="table-responsive">
+        <table class="table ft-table table-hover mb-0" data-testid="accounts-table">
+            <thead>
+                <tr>
+                    <th>Назва рахунку</th>
+                    <th>Тип</th>
+                    <th>Валюта</th>
+                    <th class="text-end">Поточний баланс</th>
+                    <th class="text-center">Транзакцій</th>
+                    <th class="text-end">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4" data-testid="accounts-empty-row">
+                            Рахунки відсутні. Створіть перший рахунок.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr data-testid="account-row" data-account-id="@item.Id" data-account-name="@item.Name">
+                            <td class="fw-semibold" data-testid="account-name">@item.Name</td>
+                            <td data-testid="account-type">
+                                <span class="badge bg-light text-dark border">@UiFormatHelper.AccountTypeLabel(item.Type)</span>
+                            </td>
+                            <td data-testid="account-currency">@item.Currency</td>
+                            <td class="text-end fw-bold" data-testid="account-balance">
+                                @UiFormatHelper.FormatMoney(item.Balance, item.Currency)
+                            </td>
+                            <td class="text-center text-muted" data-testid="account-transactions-count">
+                                @(item.Transactions?.Count ?? 0)
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-primary"
+                                       data-testid="account-edit-btn"
+                                       data-account-id="@item.Id">
+                                        Редагувати
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-testid="account-delete-btn"
+                                                data-account-id="@item.Id">
+                                            Видалити
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

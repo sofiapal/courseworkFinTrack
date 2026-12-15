@@ -1,0 +1,196 @@
+﻿@model FinTrack.Web.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Дашборд";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1" data-testid="dashboard-title">Фінансовий огляд</h1>
+        <p class="text-muted mb-0" data-testid="dashboard-period">Період аналітики: <strong>@Model.CurrentMonthLabel</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Accounts" asp-action="Create" class="btn btn-outline-secondary" data-testid="dashboard-add-account-btn">
+            + Новий рахунок
+        </a>
+        <a asp-controller="Transactions" asp-action="Create" class="btn btn-primary" data-testid="dashboard-add-transaction-btn">
+            + Додати транзакцію
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4" data-testid="kpi-cards-row">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ft-kpi-card" data-testid="kpi-total-balance">
+            <div class="ft-kpi-label">Загальний баланс</div>
+            <div class="ft-kpi-value text-primary" data-testid="kpi-total-balance-value">@Model.TotalBalance.ToString("N2") ₴</div>
+            <div class="small text-muted mt-1">Активних рахунків: @Model.Accounts.Count</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ft-kpi-card" data-testid="kpi-monthly-income">
+            <div class="ft-kpi-label">Доходи за місяць</div>
+            <div class="ft-kpi-value text-success" data-testid="kpi-monthly-income-value">+@Model.MonthlyIncome.ToString("N2") ₴</div>
+            <div class="small text-muted mt-1">@Model.CurrentMonthLabel</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ft-kpi-card" data-testid="kpi-monthly-expense">
+            <div class="ft-kpi-label">Витрати за місяць</div>
+            <div class="ft-kpi-value text-danger" data-testid="kpi-monthly-expense-value">-@Model.MonthlyExpense.ToString("N2") ₴</div>
+            <div class="small text-muted mt-1">@Model.CurrentMonthLabel</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ft-kpi-card" data-testid="kpi-net-cashflow">
+            <div class="ft-kpi-label">Чистий грошовий потік</div>
+            <div class="ft-kpi-value @(Model.NetMonthlyCashFlow >= 0 ? "text-success" : "text-danger")" data-testid="kpi-net-cashflow-value">
+                @(Model.NetMonthlyCashFlow >= 0 ? "+" : "")@Model.NetMonthlyCashFlow.ToString("N2") ₴
+            </div>
+            <div class="small text-muted mt-1">Різниця доходів та витрат</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="ft-card p-4 h-100" data-testid="dashboard-budgets-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Контроль місячних бюджетів</h2>
+                <a asp-controller="Categories" asp-action="Index" class="btn btn-sm btn-outline-primary" data-testid="dashboard-manage-categories-link">
+                    Керувати лімітами
+                </a>
+            </div>
+
+            @if (!Model.CategoryBudgets.Any())
+            {
+                <p class="text-muted mb-0" data-testid="budget-empty-state">Немає категорій витрат із встановленим місячним лімітом.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var budget in Model.CategoryBudgets)
+                    {
+                        var barClass = budget.IsOverLimit
+                            ? "bg-danger"
+                            : (budget.UsagePercentage >= 80 ? "bg-warning" : "bg-success");
+
+                        <div class="border rounded-3 p-3" data-testid="budget-item" data-category-id="@budget.CategoryId" data-category-name="@budget.CategoryName">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="fw-semibold" data-testid="budget-category-name">
+                                    <span class="ft-color-dot" style="background-color: @budget.ColorHex"></span>
+                                    @budget.CategoryName
+                                    @if (budget.IsOverLimit)
+                                    {
+                                        <span class="badge bg-danger ms-2" data-testid="budget-overlimit-badge">Перевищено ліміт</span>
+                                    }
+                                </div>
+                                <div class="small fw-semibold @(budget.IsOverLimit ? "text-danger" : "text-secondary")" data-testid="budget-amounts">
+                                    @budget.SpentAmount.ToString("N2") / @budget.MonthlyLimit.ToString("N2") ₴ (@budget.UsagePercentage%)
+                                </div>
+                            </div>
+                            <div class="progress ft-progress" data-testid="budget-progress">
+                                <div class="progress-bar @barClass"
+                                     role="progressbar"
+                                     data-testid="budget-progress-bar"
+                                     style="width: @budget.ProgressBarWidth%"
+                                     aria-valuenow="@budget.UsagePercentage"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="ft-card p-4 h-100" data-testid="dashboard-accounts-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Мої рахунки</h2>
+                <a asp-controller="Accounts" asp-action="Index" class="btn btn-sm btn-outline-primary" data-testid="dashboard-all-accounts-link">
+                    Усі рахунки
+                </a>
+            </div>
+
+            @if (!Model.Accounts.Any())
+            {
+                <p class="text-muted mb-0">Рахунки ще не додано.</p>
+            }
+            else
+            {
+                <div class="list-group list-group-flush" data-testid="dashboard-accounts-list">
+                    @foreach (var acc in Model.Accounts)
+                    {
+                        <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center"
+                             data-testid="dashboard-account-item"
+                             data-account-id="@acc.Id">
+                            <div>
+                                <div class="fw-semibold" data-testid="dashboard-account-name">@acc.Name</div>
+                                <div class="small text-muted">@UiFormatHelper.AccountTypeLabel(acc.Type) &bull; @acc.Currency</div>
+                            </div>
+                            <div class="fw-bold fs-6" data-testid="dashboard-account-balance">
+                                @UiFormatHelper.FormatMoney(acc.Balance, acc.Currency)
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="ft-card p-4" data-testid="dashboard-recent-transactions-section">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Останні транзакції</h2>
+        <a asp-controller="Transactions" asp-action="Index" class="btn btn-sm btn-outline-secondary" data-testid="dashboard-all-transactions-link">
+            Журнал транзакцій
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table ft-table table-hover mb-0" data-testid="dashboard-recent-transactions-table">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Рахунок</th>
+                    <th>Категорія</th>
+                    <th>Опис</th>
+                    <th class="text-end">Сума</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.RecentTransactions.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Транзакцій поки немає.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var tx in Model.RecentTransactions)
+                    {
+                        var isIncome = tx.Type == TransactionType.Income;
+                        var currency = tx.Account?.Currency ?? Currency.UAH;
+                        <tr data-testid="dashboard-transaction-row" data-transaction-id="@tx.Id">
+                            <td>@tx.Date.ToString("dd.MM.yyyy")</td>
+                            <td>@(tx.Account?.Name ?? "—")</td>
+                            <td>
+                                @if (tx.Category != null)
+                                {
+                                    <span class="ft-color-dot" style="background-color: @tx.Category.ColorHex"></span>
+                                    @tx.Category.Name
+                                }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(tx.Description) ? "—" : tx.Description)</td>
+                            <td class="text-end fw-semibold @(isIncome ? "text-success" : "text-danger")">
+                                @(isIncome ? "+" : "-")@UiFormatHelper.FormatMoney(tx.Amount, currency)
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

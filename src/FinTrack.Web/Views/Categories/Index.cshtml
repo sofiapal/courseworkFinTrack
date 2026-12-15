@@ -1,0 +1,87 @@
+@model IEnumerable<FinTrack.Web.Models.Category>
+@{
+    ViewData["Title"] = "Категорії та ліміти";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1" data-testid="categories-title">Категорії та бюджетні ліміти</h1>
+        <p class="text-muted mb-0">Керуйте категоріями доходів і витрат та місячними лімітами бюджету</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary fw-semibold" data-testid="category-create-btn">
+        + Додати категорію
+    </a>
+</div>
+
+<div class="ft-card p-4">
+    <div class="table-responsive">
+        <table class="table ft-table table-hover mb-0" data-testid="categories-table">
+            <thead>
+                <tr>
+                    <th>Назва категорії</th>
+                    <th>Тип</th>
+                    <th>Колір</th>
+                    <th class="text-end">Місячний ліміт</th>
+                    <th class="text-center">Транзакцій</th>
+                    <th class="text-end">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4" data-testid="categories-empty-row">
+                            Категорії відсутні. Додайте першу категорію.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var isIncome = item.Type == TransactionType.Income;
+                        <tr data-testid="category-row" data-category-id="@item.Id" data-category-name="@item.Name">
+                            <td class="fw-semibold" data-testid="category-name">
+                                <span class="ft-color-dot" style="background-color: @item.ColorHex"></span>
+                                @item.Name
+                            </td>
+                            <td data-testid="category-type">
+                                <span class="badge @(isIncome ? "bg-success-subtle text-success border border-success-subtle" : "bg-danger-subtle text-danger border border-danger-subtle")">
+                                    @UiFormatHelper.TransactionTypeLabel(item.Type)
+                                </span>
+                            </td>
+                            <td data-testid="category-color">
+                                <code>@item.ColorHex</code>
+                            </td>
+                            <td class="text-end fw-semibold" data-testid="category-limit">
+                                @(item.MonthlyLimit.HasValue ? $"{item.MonthlyLimit.Value:N2} ₴" : "Без ліміту")
+                            </td>
+                            <td class="text-center text-muted" data-testid="category-transactions-count">
+                                @(item.Transactions?.Count ?? 0)
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-primary"
+                                       data-testid="category-edit-btn"
+                                       data-category-id="@item.Id">
+                                        Редагувати
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-testid="category-delete-btn"
+                                                data-category-id="@item.Id">
+                                            Видалити
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

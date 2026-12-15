@@ -1,0 +1,103 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var warningMessage = TempData["WarningMessage"] as string;
+    var errorMessage = (ViewBag.ErrorMessage as string) ?? (TempData["ErrorMessage"] as string);
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — FinTrack</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark ft-navbar py-2 mb-4" data-testid="main-navbar">
+            <div class="container">
+                <a class="navbar-brand fw-bold d-flex align-items-center" asp-controller="Home" asp-action="Index" data-testid="nav-brand">
+                    <span class="ft-brand-badge">₴</span>
+                    <span>FinTrack</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ftNavbarContent"
+                        aria-controls="ftNavbarContent" aria-expanded="false" aria-label="Меню навігації">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="ftNavbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" ? "active fw-semibold" : "")"
+                               asp-controller="Home" asp-action="Index" data-testid="nav-dashboard">
+                                Дашборд
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Accounts" ? "active fw-semibold" : "")"
+                               asp-controller="Accounts" asp-action="Index" data-testid="nav-accounts">
+                                Рахунки
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Categories" ? "active fw-semibold" : "")"
+                               asp-controller="Categories" asp-action="Index" data-testid="nav-categories">
+                                Категорії та ліміти
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Transactions" ? "active fw-semibold" : "")"
+                               asp-controller="Transactions" asp-action="Index" data-testid="nav-transactions">
+                                Транзакції
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="d-flex gap-2">
+                        <a asp-controller="Transactions" asp-action="Create" class="btn btn-sm btn-primary fw-semibold" data-testid="nav-quick-add-transaction">
+                            + Нова транзакція
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container pb-5">
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" data-testid="alert-success">
+                <strong>Успішно:</strong> @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(warningMessage))
+        {
+            <div class="alert alert-warning alert-dismissible fade show shadow-sm border-warning" role="alert" data-testid="alert-warning">
+                <strong>Бюджетне попередження:</strong> @warningMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" data-testid="alert-error">
+                <strong>Помилка:</strong> @errorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="ft-footer py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <span>FinTrack &copy; @DateTime.Today.Year — Система управління особистими фінансами</span>
+            <span>ASP.NET Core MVC &bull; EF Core SQLite</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

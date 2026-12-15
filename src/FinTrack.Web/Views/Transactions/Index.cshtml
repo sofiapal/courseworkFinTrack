@@ -1,0 +1,167 @@
+@model FinTrack.Web.Models.TransactionFilterViewModel
+@{
+    ViewData["Title"] = "Транзакції";
+    var accounts = ViewBag.Accounts as List<FinTrack.Web.Models.Account> ?? new List<FinTrack.Web.Models.Account>();
+    var categories = ViewBag.Categories as List<FinTrack.Web.Models.Category> ?? new List<FinTrack.Web.Models.Category>();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1" data-testid="transactions-title">Журнал транзакцій</h1>
+        <div class="d-flex flex-wrap gap-3 small">
+            <span>
+                Доходи у вибірці:
+                <strong class="text-success" data-testid="transactions-total-income">+@Model.TotalIncome.ToString("N2") ₴</strong>
+            </span>
+            <span>
+                Витрати у вибірці:
+                <strong class="text-danger" data-testid="transactions-total-expense">-@Model.TotalExpense.ToString("N2") ₴</strong>
+            </span>
+            <span class="text-muted">
+                Записів: <strong data-testid="transactions-count">@Model.Transactions.Count</strong>
+            </span>
+        </div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary fw-semibold" data-testid="transaction-create-btn">
+        + Додати транзакцію
+    </a>
+</div>
+
+<div class="ft-card p-4 mb-4">
+    <form asp-action="Index" method="get" data-testid="transaction-filter-form">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Рахунок</label>
+                <select name="AccountId" class="form-select form-select-sm" data-testid="filter-account-select">
+                    <option value="">Усі рахунки</option>
+                    @foreach (var acc in accounts)
+                    {
+                        <option value="@acc.Id" selected="@(Model.AccountId == acc.Id)">@acc.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Категорія</label>
+                <select name="CategoryId" class="form-select form-select-sm" data-testid="filter-category-select">
+                    <option value="">Усі категорії</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Тип</label>
+                <select name="Type" class="form-select form-select-sm" data-testid="filter-type-select">
+                    <option value="">Усі типи</option>
+                    <option value="Income" selected="@(Model.Type == TransactionType.Income)">Дохід</option>
+                    <option value="Expense" selected="@(Model.Type == TransactionType.Expense)">Витрата</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Дата від</label>
+                <input type="date" name="DateFrom" value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                       class="form-control form-control-sm" data-testid="filter-date-from" />
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Дата до</label>
+                <input type="date" name="DateTo" value="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                       class="form-control form-control-sm" data-testid="filter-date-to" />
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1">Пошук</label>
+                <input type="text" name="SearchQuery" value="@Model.SearchQuery"
+                       placeholder="Опис або назва..."
+                       class="form-control form-control-sm" data-testid="filter-search-input" />
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary" data-testid="filter-reset-btn">Скинути</a>
+                <button type="submit" class="btn btn-sm btn-primary fw-semibold" data-testid="filter-submit-btn">Фільтрувати</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="ft-card p-4">
+    <div class="table-responsive">
+        <table class="table ft-table table-hover mb-0" data-testid="transactions-table">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Рахунок</th>
+                    <th>Категорія</th>
+                    <th>Тип</th>
+                    <th>Опис</th>
+                    <th class="text-end">Сума</th>
+                    <th class="text-end">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Transactions.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4" data-testid="transactions-empty-row">
+                            За заданими критеріями транзакцій не знайдено.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Transactions)
+                    {
+                        var isIncome = item.Type == TransactionType.Income;
+                        var currency = item.Account?.Currency ?? Currency.UAH;
+
+                        <tr data-testid="transaction-row" data-transaction-id="@item.Id">
+                            <td data-testid="transaction-date">@item.Date.ToString("dd.MM.yyyy")</td>
+                            <td data-testid="transaction-account">@(item.Account?.Name ?? "—")</td>
+                            <td data-testid="transaction-category">
+                                @if (item.Category != null)
+                                {
+                                    <span class="ft-color-dot" style="background-color: @item.Category.ColorHex"></span>
+                                    @item.Category.Name
+                                }
+                            </td>
+                            <td data-testid="transaction-type">
+                                <span class="badge @(isIncome ? "bg-success-subtle text-success border border-success-subtle" : "bg-danger-subtle text-danger border border-danger-subtle")">
+                                    @UiFormatHelper.TransactionTypeLabel(item.Type)
+                                </span>
+                            </td>
+                            <td data-testid="transaction-description">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)
+                            </td>
+                            <td class="text-end fw-bold @(isIncome ? "text-success" : "text-danger")" data-testid="transaction-amount">
+                                @(isIncome ? "+" : "-")@UiFormatHelper.FormatMoney(item.Amount, currency)
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-primary"
+                                       data-testid="transaction-edit-btn"
+                                       data-transaction-id="@item.Id">
+                                        Редагувати
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-testid="transaction-delete-btn"
+                                                data-transaction-id="@item.Id">
+                                            Видалити
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
