@@ -1,0 +1,42 @@
+## .NET / Visual Studio / Rider
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Test Results & Coverage
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*.xml
+coverage*.json
+coverage*.info
+*.trx
+*.coverage
+*.coveragexml
+
+## SQLite Databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+## OS / Temp
+.DS_Store
+Thumbs.db
+*~
+*.swp
